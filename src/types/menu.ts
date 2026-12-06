@@ -51,6 +51,9 @@ export interface OrderReceipt {
   customerPhone: string;
   customerAddress?: string;
   notes?: string;
+  locationLat?: number;
+  locationLng?: number;
+  mapsUrl?: string;
   items: { id: string; name: string; price: number; quantity: number }[];
   subtotal: number;
   createdAt: string;

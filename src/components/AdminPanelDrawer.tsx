@@ -3,6 +3,7 @@ import {
   Check,
   ClipboardList,
   Cloud,
+  Crosshair,
   LogOut,
   MapPin,
   Phone,
@@ -1227,6 +1228,20 @@ export function AdminPanelDrawer({
                                 aria-hidden="true"
                               />
                               <span dir="auto">{order.customerAddress}</span>
+                            </div>
+                          )}
+
+                          {order.orderType === 'delivery' && order.locationLat && order.locationLng && order.mapsUrl && (
+                            <div className="mt-2">
+                              <a
+                                href={order.mapsUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 rounded-md border border-[#1F4E3D] bg-[#1F4E3D]/5 px-2.5 py-1.5 text-xs font-medium text-[#1F4E3D] hover:bg-[#1F4E3D]/10 cursor-pointer"
+                              >
+                                <Crosshair className="h-3 w-3" aria-hidden="true" />
+                                <span>View on Google Maps</span>
+                              </a>
                             </div>
                           )}
 

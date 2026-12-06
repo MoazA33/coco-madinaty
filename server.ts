@@ -494,11 +494,11 @@ export function createApp(config: AppConfig = {}): express.Express {
         'Content-Security-Policy',
         [
           "default-src 'self'",
-          "img-src 'self' data: https:",
-          "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+          "img-src 'self' data: https: https://*.tile.openstreetmap.org",
+          "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com",
           "font-src 'self' https://fonts.gstatic.com",
-          "script-src 'self' https://apis.google.com https://www.googletagmanager.com",
-          "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.google-analytics.com https://analytics.google.com",
+          "script-src 'self' 'unsafe-inline' https://apis.google.com https://www.googletagmanager.com https://unpkg.com",
+          "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.google-analytics.com https://analytics.google.com https://nominatim.openstreetmap.org",
           "frame-src 'self' https://coco-restaurants-madinaty.firebaseapp.com https://accounts.google.com",
           "object-src 'none'",
           "base-uri 'self'",
@@ -508,7 +508,7 @@ export function createApp(config: AppConfig = {}): express.Express {
     } else {
       res.setHeader(
         'Content-Security-Policy',
-        "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        "default-src 'self'; img-src 'self' data: https: https://*.tile.openstreetmap.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
       );
     }
     next();
@@ -1194,6 +1194,19 @@ export function createApp(config: AppConfig = {}): express.Express {
     const paymentNote = sanitizePlainText(String(req.body?.paymentNote ?? ''), 120);
     const notes = sanitizePlainText(String(req.body?.notes ?? ''), 300);
 
+    // Optional location from map picker
+    const locationLat = typeof req.body?.locationLat === 'number' && Number.isFinite(req.body.locationLat)
+      ? req.body.locationLat
+      : undefined;
+    const locationLng = typeof req.body?.locationLng === 'number' && Number.isFinite(req.body.locationLng)
+      ? req.body.locationLng
+      : undefined;
+    const mapsUrl = typeof req.body?.mapsUrl === 'string' && req.body.mapsUrl.startsWith('https://www.google.com/maps')
+      ? req.body.mapsUrl
+      : (locationLat !== undefined && locationLng !== undefined
+          ? `https://www.google.com/maps?q=${locationLat},${locationLng}`
+          : undefined);
+
     const safeItems = Array.isArray(req.body?.items) ? req.body.items.slice(0, 50) : [];
 
     // Build combined catalog: menu items + active offers
@@ -1342,6 +1355,9 @@ export function createApp(config: AppConfig = {}): express.Express {
       customerPhone,
       customerAddress: customerAddress || undefined,
       notes: notes || undefined,
+      locationLat,
+      locationLng,
+      mapsUrl,
       items: normalizedItems,
       subtotal: roundedSubtotal,
       createdAt: new Date().toISOString(),

@@ -17,6 +17,7 @@ import {
   Smartphone,
   Trash2,
   X,
+  Locate,
 } from 'lucide-react';
 import type {
   CartItem,
@@ -34,6 +35,7 @@ import {
   validateOrderInput,
 } from '../utils/menuLogic';
 import { DishImage } from './DishImage';
+import { MapLocationPicker } from './MapLocationPicker';
 
 const CUSTOMER_PROFILE_KEY = 'coco_madinaty_customer_v1';
 
@@ -120,6 +122,8 @@ export function CartDrawer({
   );
   const [notes, setNotes] = useState('');
   const [honeypot, setHoneypot] = useState('');
+  const [locationLat, setLocationLat] = useState<number | null>(null);
+  const [locationLng, setLocationLng] = useState<number | null>(null);
 
   // Simplified order flow - WhatsApp only
   const [step, setStep] = useState<'form' | 'confirm'>('form');
@@ -286,6 +290,9 @@ export function CartDrawer({
           'Content-Type': 'application/json',
           'x-csrf-token': csrfToken,
         },
+        const mapsUrl = locationLat && locationLng
+          ? `https://www.google.com/maps?q=${locationLat},${locationLng}`
+          : undefined;
         body: JSON.stringify({
           orderType,
           paymentMethod,
@@ -295,6 +302,9 @@ export function CartDrawer({
           customerAddress,
           notes,
           website: honeypot,
+          locationLat,
+          locationLng,
+          mapsUrl,
           items: cart.map((entry) => ({
             id: entry.item.id,
             quantity: entry.quantity,
@@ -943,6 +953,17 @@ export function CartDrawer({
                     className="mt-1 w-full rounded-lg border border-[#D4D1C7] bg-white px-3 py-2 text-sm text-[#161614] focus:border-[#1F4E3D] focus:outline-none focus:ring-1 focus:ring-[#1F4E3D]"
                   />
                 </div>
+
+                {orderType === 'delivery' && (
+                  <div className="mt-3">
+                    <MapLocationPicker
+                      onLocationChange={(lat, lng) => {
+                        setLocationLat(lat);
+                        setLocationLng(lng);
+                      }}
+                    />
+                  </div>
+                )}
 
                 {/* Innovative Zero-Site-Funds Direct Payment Selector */}
                 <div className="rounded-xl border border-[#E5E3DC] bg-white p-3.5">
