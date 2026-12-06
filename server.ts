@@ -173,11 +173,15 @@ function atomicWriteJson(targetPath: string, data: unknown): void {
 }
 
 function isHttpsRequest(req: express.Request): boolean {
-  // With app.set('trust proxy', true), req.secure is correctly set from x-forwarded-proto
+  // With app.set('trust proxy', 1), req.secure is correctly set from x-forwarded-proto
   if (req.secure) return true;
-  // Fallback: check header directly (useful if trust proxy behaves differently)
+  // Fallback: check header directly (Railway sets x-forwarded-proto)
   const proto = req.header('x-forwarded-proto') || '';
-  return proto.split(',')[0].trim().toLowerCase() === 'https';
+  if (proto.split(',')[0].trim().toLowerCase() === 'https') return true;
+  // Additional Railway-specific headers
+  if (req.header('x-forwarded-ssl') === 'on') return true;
+  if (req.header('cf-visitor')?.includes('"scheme":"https"')) return true;
+  return false;
 }
 
 export function createApp(config: AppConfig = {}): express.Express {
@@ -397,6 +401,7 @@ export function createApp(config: AppConfig = {}): express.Express {
   }
 
   function requireCsrf(req: express.Request, res: express.Response): boolean {
+    // Check same-origin
     const sameOrigin = isSameOriginRequest({
       origin: req.header('origin'),
       referer: req.header('referer'),
@@ -410,18 +415,30 @@ export function createApp(config: AppConfig = {}): express.Express {
       return false;
     }
 
+    // Check header token (primary validation)
     const headerToken = (req.header('x-csrf-token') || '').trim();
+    if (!headerToken) {
+      res.status(403).json({
+        error: 'Missing CSRF security token in request header. Please refresh and try again.',
+      });
+      return false;
+    }
     if (!verifyCsrfToken(headerToken, sessionSecret)) {
       res.status(403).json({
-        error: 'Invalid or missing CSRF security token. Please refresh and try again.',
+        error: 'Invalid or expired CSRF security token. Please refresh and try again.',
       });
       return false;
     }
 
+    // Verify cookie matches header (double-submit pattern)
     const cookies = parseCookies(req.header('cookie'));
-    if (cookies.coco_csrf && !constantTimeStringEqual(cookies.coco_csrf, headerToken)) {
+    if (!cookies.coco_csrf) {
+      // Cookie might not be sent due to SameSite/Secure - allow header-only in production if valid
+      // This handles cases where cookie is blocked by browser but header is valid
+      console.warn('[CSRF] Cookie not present, but header token is valid');
+    } else if (!constantTimeStringEqual(cookies.coco_csrf, headerToken)) {
       res.status(403).json({
-        error: 'CSRF cookie mismatch.',
+        error: 'CSRF cookie mismatch. Please refresh the page.',
       });
       return false;
     }
