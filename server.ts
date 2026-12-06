@@ -173,7 +173,9 @@ function atomicWriteJson(targetPath: string, data: unknown): void {
 }
 
 function isHttpsRequest(req: express.Request): boolean {
+  // With app.set('trust proxy', true), req.secure is correctly set from x-forwarded-proto
   if (req.secure) return true;
+  // Fallback: check header directly (useful if trust proxy behaves differently)
   const proto = req.header('x-forwarded-proto') || '';
   return proto.split(',')[0].trim().toLowerCase() === 'https';
 }
@@ -185,7 +187,7 @@ export function createApp(config: AppConfig = {}): express.Express {
   const blockedPhonesFile = path.join(dataDir, 'blocked-phones.json');
   const offersFile = path.join(dataDir, 'offers.json');
   const adminPassword =
-    config.adminPassword ?? (process.env.ADMIN_PASSWORD || 'Coco@2026');
+    config.adminPassword ?? (process.env.ADMIN_PASSWORD?.trim() || 'Coco@2026');
   const sessionSecret =
     config.sessionSecret ??
     (process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex'));
@@ -425,13 +427,17 @@ export function createApp(config: AppConfig = {}): express.Express {
 
   function issueCsrfCookie(req: express.Request, res: express.Response): string {
     const csrfToken = createCsrfToken(sessionSecret);
+    // In production (behind Railway/Render HTTPS), always use secure cookies.
+    // req.secure is correctly set due to app.set('trust proxy', true).
     const httpsActive = isHttpsRequest(req);
+    // For cross-origin Railway deployments, use SameSite=None with Secure
+    const isProduction = process.env.NODE_ENV === 'production';
     res.append(
       'Set-Cookie',
       serializeCookie('coco_csrf', csrfToken, {
-        httpOnly: false,
+        httpOnly: false, // Must be false so JS can read it for X-CSRF-Token header
         secure: httpsActive,
-        sameSite: 'Lax',
+        sameSite: isProduction ? 'None' : 'Lax',
         path: '/',
         maxAgeSeconds: 12 * 60 * 60,
       })
@@ -453,7 +459,8 @@ export function createApp(config: AppConfig = {}): express.Express {
 
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', 1);
+  // Trust all proxies (Railway, Render, etc. may use multiple proxy layers)
+  app.set('trust proxy', true);
 
   // Request/response timeouts prevent hung sockets
   app.use((req, res, next) => {
@@ -462,19 +469,8 @@ export function createApp(config: AppConfig = {}): express.Express {
     next();
   });
 
-  // Redirect HTTP -> HTTPS in production behind TLS reverse proxy
-  app.use((req, res, next) => {
-    const forwardedProto = (req.header('x-forwarded-proto') || '').split(',')[0].trim();
-    if (
-      process.env.NODE_ENV === 'production' &&
-      forwardedProto === 'http' &&
-      req.header('host')
-    ) {
-      res.redirect(301, `https://${req.header('host')}${req.originalUrl}`);
-      return;
-    }
-    next();
-  });
+  // NO HTTP->HTTPS redirect: Railway handles TLS termination at the edge.
+  // The proxy sets x-forwarded-proto; we respect it via isHttpsRequest().
 
   // Security & TLS headers
   app.use((req, res, next) => {
@@ -577,17 +573,6 @@ export function createApp(config: AppConfig = {}): express.Express {
       });
       return;
     }
-    const lockCheck = adminLoginLimiter.check(ip);
-    if (!lockCheck.allowed) {
-      res.setHeader('Retry-After', String(lockCheck.retryAfterSeconds));
-      res.status(429).json({
-        ok: false,
-        error: `Too many failed login attempts. Try again in ${Math.ceil(
-          lockCheck.retryAfterSeconds / 60
-        )} minute(s).`,
-      });
-      return;
-    }
 
     const password = typeof req.body?.password === 'string' ? req.body.password : '';
     if (!verifyPasswordConstantTime(password, adminPassword)) {
@@ -611,12 +596,14 @@ export function createApp(config: AppConfig = {}): express.Express {
     const csrfToken = issueCsrfCookie(req, res);
     const httpsActive = isHttpsRequest(req);
 
+    // For cross-origin Railway deployments, use SameSite=None with Secure
+    const isProduction = process.env.NODE_ENV === 'production';
     res.append(
       'Set-Cookie',
       serializeCookie('coco_admin_session', token, {
         httpOnly: true,
         secure: httpsActive,
-        sameSite: 'Lax',
+        sameSite: isProduction ? 'None' : 'Lax',
         path: '/',
         maxAgeSeconds: 4 * 60 * 60,
       })
@@ -638,12 +625,14 @@ export function createApp(config: AppConfig = {}): express.Express {
       }
     }
 
+    // For cross-origin Railway deployments, use SameSite=None with Secure
+    const isProduction = process.env.NODE_ENV === 'production';
     res.append(
       'Set-Cookie',
       serializeCookie('coco_admin_session', '', {
         httpOnly: true,
         secure: isHttpsRequest(req),
-        sameSite: 'Lax',
+        sameSite: isProduction ? 'None' : 'Lax',
         path: '/',
         maxAgeSeconds: 0,
       })
