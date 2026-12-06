@@ -283,34 +283,34 @@ export function CartDrawer({
       const csrfToken = csrfData.token;
 
       // Submit order to backend
-      const res = await fetch('/api/orders', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-csrf-token': csrfToken,
-        },
-        const mapsUrl = locationLat && locationLng
+      const mapsUrl = locationLat && locationLng
           ? `https://www.google.com/maps?q=${locationLat},${locationLng}`
           : undefined;
-        body: JSON.stringify({
-          orderType,
-          paymentMethod,
-          paymentNote,
-          customerName,
-          customerPhone,
-          customerAddress,
-          notes,
-          website: honeypot,
-          locationLat,
-          locationLng,
-          mapsUrl,
-          items: cart.map((entry) => ({
-            id: entry.item.id,
-            quantity: entry.quantity,
-          })),
-        }),
-      });
+        const res = await fetch('/api/orders', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-csrf-token': csrfToken,
+          },
+          body: JSON.stringify({
+            orderType,
+            paymentMethod,
+            paymentNote,
+            customerName,
+            customerPhone,
+            customerAddress,
+            notes,
+            website: honeypot,
+            locationLat,
+            locationLng,
+            mapsUrl,
+            items: cart.map((entry) => ({
+              id: entry.item.id,
+              quantity: entry.quantity,
+            })),
+          }),
+        });
 
       const data = await res.json();
 
