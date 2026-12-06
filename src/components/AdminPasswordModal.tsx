@@ -49,7 +49,15 @@ export function AdminPasswordModal({
       });
       const data = await res.json();
       if (!res.ok || !data.ok || typeof data.token !== 'string') {
-        setError(data.error || 'Incorrect admin password.');
+        if (res.status === 401) {
+          setError(data.error || 'Incorrect admin password.');
+        } else if (res.status === 429) {
+          setError(data.error || 'Too many attempts. Please wait before trying again.');
+        } else if (res.status >= 500) {
+          setError(data.error || 'Server error. Please try again later.');
+        } else {
+          setError(data.error || 'Incorrect admin password.');
+        }
         return;
       }
       if (typeof data.csrfToken === 'string') {
@@ -57,8 +65,8 @@ export function AdminPasswordModal({
       }
       setPassword('');
       onVerified(data.token);
-    } catch {
-      setError('Unable to verify password right now.');
+    } catch (err) {
+      setError('Network error. Please check your connection and try again.');
     } finally {
       setChecking(false);
     }

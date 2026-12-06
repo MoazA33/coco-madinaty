@@ -204,6 +204,10 @@ export function createApp(config: AppConfig = {}): express.Express {
     windowMs: 15 * 60 * 1000, // 15 minutes
     maxAttempts: 5,
   });
+  const loginFailureLimiter = new SlidingWindowRateLimiter({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    maxAttempts: 5,
+  });
   const adminApiLimiter = new SlidingWindowRateLimiter({
     windowMs: 60 * 1000, // 1 minute
     maxAttempts: 30, // stricter for admin endpoints
@@ -430,14 +434,14 @@ export function createApp(config: AppConfig = {}): express.Express {
     // In production (behind Railway/Render HTTPS), always use secure cookies.
     // req.secure is correctly set due to app.set('trust proxy', true).
     const httpsActive = isHttpsRequest(req);
-    // For cross-origin Railway deployments, use SameSite=None with Secure
+    // For cross-origin Railway deployments, use SameSite=none with Secure
     const isProduction = process.env.NODE_ENV === 'production';
     res.append(
       'Set-Cookie',
       serializeCookie('coco_csrf', csrfToken, {
         httpOnly: false, // Must be false so JS can read it for X-CSRF-Token header
         secure: httpsActive,
-        sameSite: isProduction ? 'None' : 'Lax',
+        sameSite: isProduction ? 'none' : 'lax',
         path: '/',
         maxAgeSeconds: 12 * 60 * 60,
       })
@@ -558,58 +562,63 @@ export function createApp(config: AppConfig = {}): express.Express {
 
   // Admin: Verify password and issue signed session token + HttpOnly SameSite cookie
   app.post('/api/admin/verify', async (req, res) => {
-    if (!requireCsrf(req, res)) return;
+    try {
+      if (!requireCsrf(req, res)) return;
 
-    const ip = getClientIp(req);
-    // Apply stricter admin login rate limiter
-    const loginRate = adminLoginLimiter.record(ip);
-    if (!loginRate.allowed) {
-      res.setHeader('Retry-After', String(loginRate.retryAfterSeconds));
-      res.status(429).json({
-        ok: false,
-        error: `Too many failed login attempts. Try again in ${Math.ceil(
-          loginRate.retryAfterSeconds / 60
-        )} minute(s).`,
-      });
-      return;
-    }
-
-    const password = typeof req.body?.password === 'string' ? req.body.password : '';
-    if (!verifyPasswordConstantTime(password, adminPassword)) {
-      const recorded = loginFailureLimiter.record(ip);
-      if (loginDelayMs > 0) {
-        await new Promise((resolve) => setTimeout(resolve, loginDelayMs));
+      const ip = getClientIp(req);
+      // Apply stricter admin login rate limiter
+      const loginRate = adminLoginLimiter.record(ip);
+      if (!loginRate.allowed) {
+        res.setHeader('Retry-After', String(loginRate.retryAfterSeconds));
+        res.status(429).json({
+          ok: false,
+          error: `Too many failed login attempts. Try again in ${Math.ceil(
+            loginRate.retryAfterSeconds / 60
+          )} minute(s).`,
+        });
+        return;
       }
-      const remainingMsg =
-        recorded.remaining > 0
-          ? ` (${recorded.remaining} attempt${recorded.remaining === 1 ? '' : 's'} remaining)`
-          : '';
-      res.status(401).json({
-        ok: false,
-        error: `Incorrect admin password.${remainingMsg}`,
-      });
-      return;
+
+      const password = typeof req.body?.password === 'string' ? req.body.password : '';
+      if (!verifyPasswordConstantTime(password, adminPassword)) {
+        const recorded = loginFailureLimiter.record(ip);
+        if (loginDelayMs > 0) {
+          await new Promise((resolve) => setTimeout(resolve, loginDelayMs));
+        }
+        const remainingMsg =
+          recorded.remaining > 0
+            ? ` (${recorded.remaining} attempt${recorded.remaining === 1 ? '' : 's'} remaining)`
+            : '';
+        res.status(401).json({
+          ok: false,
+          error: `Incorrect admin password.${remainingMsg}`,
+        });
+        return;
+      }
+
+      loginFailureLimiter.reset(ip);
+      const token = createAdminToken(sessionSecret);
+      const csrfToken = issueCsrfCookie(req, res);
+      const httpsActive = isHttpsRequest(req);
+
+      // For cross-origin Railway deployments, use SameSite=none with Secure
+      const isProduction = process.env.NODE_ENV === 'production';
+      res.append(
+        'Set-Cookie',
+        serializeCookie('coco_admin_session', token, {
+          httpOnly: true,
+          secure: httpsActive,
+          sameSite: isProduction ? 'none' : 'lax',
+          path: '/',
+          maxAgeSeconds: 4 * 60 * 60,
+        })
+      );
+
+      res.json({ ok: true, token, csrfToken });
+    } catch (err) {
+      console.error('[admin/verify] unexpected error:', err);
+      res.status(500).json({ ok: false, error: 'Internal server error' });
     }
-
-    loginFailureLimiter.reset(ip);
-    const token = createAdminToken(sessionSecret);
-    const csrfToken = issueCsrfCookie(req, res);
-    const httpsActive = isHttpsRequest(req);
-
-    // For cross-origin Railway deployments, use SameSite=None with Secure
-    const isProduction = process.env.NODE_ENV === 'production';
-    res.append(
-      'Set-Cookie',
-      serializeCookie('coco_admin_session', token, {
-        httpOnly: true,
-        secure: httpsActive,
-        sameSite: isProduction ? 'None' : 'Lax',
-        path: '/',
-        maxAgeSeconds: 4 * 60 * 60,
-      })
-    );
-
-    res.json({ ok: true, token, csrfToken });
   });
 
   // Admin: Revoke active session token & clear HttpOnly cookie
@@ -625,14 +634,14 @@ export function createApp(config: AppConfig = {}): express.Express {
       }
     }
 
-    // For cross-origin Railway deployments, use SameSite=None with Secure
+    // For cross-origin Railway deployments, use SameSite=none with Secure
     const isProduction = process.env.NODE_ENV === 'production';
     res.append(
       'Set-Cookie',
       serializeCookie('coco_admin_session', '', {
         httpOnly: true,
         secure: isHttpsRequest(req),
-        sameSite: isProduction ? 'None' : 'Lax',
+        sameSite: isProduction ? 'none' : 'lax',
         path: '/',
         maxAgeSeconds: 0,
       })
