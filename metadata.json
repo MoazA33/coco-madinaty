@@ -1,0 +1,8 @@
+{
+  "name": "Remix Coco Restaurants Madinaty",
+  "description": "Eclectic bistro \u0026 cafe in Madinaty, New Cairo — signature burgers, grilled chicken, steaks, seafood risotto, fresh juices, and online ordering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

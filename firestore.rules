@@ -1,0 +1,206 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default-deny everything unless explicitly allowed
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() &&
+        request.auth.token.email is string &&
+        request.auth.token.email.lower() == 'drmona1877@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() ||
+        (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidMenuCategory(cat) {
+      return cat in [
+        'Burgers & Rolls',
+        'Chicken Mains',
+        'Beef & Steaks',
+        'Seafood Mains',
+        'Pasta & Risotto',
+        'Appetizers & Shareables',
+        'Soups & Salads',
+        'Sandwiches',
+        'Kids & Classics',
+        'Desserts',
+        'Fresh Juices & Coffee',
+        'Beverages'
+      ];
+    }
+
+    function isValidMenuItem(data) {
+      return data.keys().hasAll(['id', 'name', 'description', 'price', 'category', 'imageUrl', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'name', 'description', 'price', 'category', 'imageUrl', 'isHighlight', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 90 &&
+        data.description is string && data.description.size() >= 4 && data.description.size() <= 400 &&
+        (data.price is int || data.price is float) && data.price > 0 && data.price <= 100000 &&
+        data.category is string && isValidMenuCategory(data.category) &&
+        data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 350000 &&
+        (!data.keys().hasAny(['isHighlight']) || data.isHighlight is bool) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'orderNumber', 'orderType', 'status', 'paymentMethod', 'paymentStatus',
+          'humanVerified', 'priorCompletedCount', 'customerName', 'customerPhone',
+          'items', 'subtotal', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'orderNumber', 'orderType', 'status', 'paymentMethod', 'paymentStatus',
+          'paymentNote', 'handoverPin', 'cancelledBy', 'humanVerified', 'priorCompletedCount',
+          'customerName', 'customerPhone', 'customerAddress', 'notes',
+          'items', 'subtotal', 'createdAt', 'updatedAt'
+        ]) &&
+        data.orderNumber is string && data.orderNumber.size() >= 6 && data.orderNumber.size() <= 16 &&
+        data.orderNumber.matches('^CM-[A-Z0-9]{4,10}$') &&
+        data.orderType in ['delivery', 'takeaway', 'dine-in'] &&
+        data.status in ['new', 'preparing', 'completed', 'cancelled'] &&
+        data.paymentMethod in ['cash', 'pos_card', 'instapay_direct'] &&
+        data.paymentStatus in ['collect_on_arrival', 'paid_to_shop'] &&
+        (!data.keys().hasAny(['paymentNote']) || (data.paymentNote is string && data.paymentNote.size() <= 120)) &&
+        (!data.keys().hasAny(['handoverPin']) || (data.handoverPin is string && data.handoverPin.size() <= 8)) &&
+        (!data.keys().hasAny(['cancelledBy']) || data.cancelledBy in ['customer', 'admin']) &&
+        data.humanVerified is bool &&
+        data.priorCompletedCount is int && data.priorCompletedCount >= 0 && data.priorCompletedCount <= 10000 &&
+        data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 80 &&
+        data.customerPhone is string && data.customerPhone.size() >= 7 && data.customerPhone.size() <= 25 &&
+        (!data.keys().hasAny(['customerAddress']) || (data.customerAddress is string && data.customerAddress.size() <= 240)) &&
+        (!data.keys().hasAny(['notes']) || (data.notes is string && data.notes.size() <= 300)) &&
+        data.items is list && data.items.size() >= 1 && data.items.size() <= 50 &&
+        data.items[0] is map &&
+        (data.subtotal is int || data.subtotal is float) && data.subtotal > 0 && data.subtotal <= 500000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBlockedPhone(data) {
+      return data.keys().hasAll(['phone', 'blockedByUid', 'blockedAt']) &&
+        data.keys().hasOnly(['phone', 'reason', 'blockedByUid', 'blockedAt']) &&
+        data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 20 &&
+        data.phone.matches('^[0-9]{7,20}$') &&
+        (!data.keys().hasAny(['reason']) || (data.reason is string && data.reason.size() <= 200)) &&
+        data.blockedByUid is string && data.blockedByUid == request.auth.uid &&
+        data.blockedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'role', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 120 &&
+        data.role in ['owner', 'manager'] &&
+        data.createdAt is timestamp;
+    }
+
+    // Exact single-doc connectivity probe (zero PII, non-listable, read-only)
+    match /test/connection {
+      allow get: if true;
+      allow list, create, update, delete: if false;
+    }
+
+    // Authorized administrators directory
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && isVerifiedUser() &&
+        (request.auth.uid == adminUid || isBootstrappedAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isValidId(adminUid) && isBootstrappedAdmin() &&
+        isValidAdminUser(incoming()) &&
+        incoming().uid == adminUid &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(adminUid) && isBootstrappedAdmin() &&
+        isValidAdminUser(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']);
+      allow delete: if isValidId(adminUid) && isBootstrappedAdmin() &&
+        adminUid != request.auth.uid;
+    }
+
+    // Public restaurant catalog (zero PII; admin-only writes)
+    match /menuItems/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create: if isValidId(itemId) && isAdmin() &&
+        isValidMenuItem(incoming()) &&
+        incoming().id == itemId &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(itemId) && isAdmin() &&
+        isValidMenuItem(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'description', 'price', 'category', 'imageUrl', 'isHighlight', 'updatedAt'
+        ]);
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    // Customer orders (contains PII: strict admin-only access; zero DB reads in allow list)
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && isAdmin();
+      allow list: if isBootstrappedAdmin();
+      allow create: if isValidId(orderId) && isAdmin() &&
+        isValidOrder(incoming()) &&
+        incoming().orderNumber == orderId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(orderId) && isAdmin() &&
+        isValidOrder(incoming()) &&
+        incoming().orderNumber == existing().orderNumber &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'paymentStatus', 'cancelledBy', 'updatedAt'
+        ]) &&
+        (existing().status != 'completed' || isBootstrappedAdmin());
+      allow delete: if isValidId(orderId) && isAdmin();
+    }
+
+    // Blocked fake/prank phones registry (contains PII: strict admin-only access)
+    match /blockedPhones/{phoneId} {
+      allow get: if isValidId(phoneId) && isAdmin();
+      allow list: if isBootstrappedAdmin();
+      allow create: if isValidId(phoneId) && isAdmin() &&
+        isValidBlockedPhone(incoming()) &&
+        incoming().phone == phoneId &&
+        incoming().blockedAt == request.time;
+      allow update: if isValidId(phoneId) && isAdmin() &&
+        isValidBlockedPhone(incoming()) &&
+        incoming().phone == existing().phone &&
+        incoming().blockedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'reason', 'blockedByUid', 'blockedAt'
+        ]);
+      allow delete: if isValidId(phoneId) && isAdmin();
+    }
+  }
+}

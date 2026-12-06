@@ -1,0 +1,226 @@
+{
+  "entities": {
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "A dish, beverage, or dessert item on the Coco Restaurants Madinaty menu.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 90
+        },
+        "description": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 400
+        },
+        "price": {
+          "type": "number"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Burgers & Rolls",
+            "Chicken Mains",
+            "Beef & Steaks",
+            "Seafood Mains",
+            "Pasta & Risotto",
+            "Appetizers & Shareables",
+            "Soups & Salads",
+            "Sandwiches",
+            "Kids & Classics",
+            "Desserts",
+            "Fresh Juices & Coffee",
+            "Beverages"
+          ]
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 350000
+        },
+        "isHighlight": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "name", "description", "price", "category", "imageUrl", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "A verified customer dine-in, takeaway, or delivery order synced for admin cloud management.",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 16,
+          "pattern": "^CM-[A-Z0-9]{4,10}$"
+        },
+        "orderType": {
+          "type": "string",
+          "enum": ["delivery", "takeaway", "dine-in"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "preparing", "completed", "cancelled"]
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["cash", "pos_card", "instapay_direct"]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["collect_on_arrival", "paid_to_shop"]
+        },
+        "paymentNote": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "handoverPin": {
+          "type": "string",
+          "maxLength": 8
+        },
+        "cancelledBy": {
+          "type": "string",
+          "enum": ["customer", "admin"]
+        },
+        "humanVerified": {
+          "type": "boolean"
+        },
+        "priorCompletedCount": {
+          "type": "integer"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 25
+        },
+        "customerAddress": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "items": {
+          "type": "array"
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderNumber",
+        "orderType",
+        "status",
+        "paymentMethod",
+        "paymentStatus",
+        "humanVerified",
+        "priorCompletedCount",
+        "customerName",
+        "customerPhone",
+        "items",
+        "subtotal",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BlockedPhone": {
+      "title": "BlockedPhone",
+      "description": "Phone number blocked by admin due to fake or prank orders.",
+      "type": "object",
+      "properties": {
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 20,
+          "pattern": "^[0-9]{7,20}$"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "blockedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "blockedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["phone", "blockedByUid", "blockedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized restaurant administrator profile.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "manager"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/menuItems/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Public restaurant menu items (read-only for visitors, writable by verified admins)."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "PII-protected customer orders accessible strictly to verified restaurant admins."
+    },
+    "/blockedPhones/{phoneId}": {
+      "schema": { "$ref": "#/entities/BlockedPhone" },
+      "description": "PII-protected blocked phone registry managed strictly by verified restaurant admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted administrator directory for role verification."
+    }
+  }
+}
