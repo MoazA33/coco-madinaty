@@ -431,17 +431,17 @@ export function createApp(config: AppConfig = {}): express.Express {
 
   function issueCsrfCookie(req: express.Request, res: express.Response): string {
     const csrfToken = createCsrfToken(sessionSecret);
-    // In production (behind Railway/Render HTTPS), always use secure cookies.
-    // req.secure is correctly set due to app.set('trust proxy', true).
+    // req.secure is correctly set due to app.set('trust proxy', 1).
     const httpsActive = isHttpsRequest(req);
-    // For cross-origin Railway deployments, use SameSite=none with Secure
+    // SameSite=lax is correct since frontend and backend share the same domain on Railway.
+    // Use secure: true in production (behind HTTPS proxy).
     const isProduction = process.env.NODE_ENV === 'production';
     res.append(
       'Set-Cookie',
       serializeCookie('coco_csrf', csrfToken, {
         httpOnly: false, // Must be false so JS can read it for X-CSRF-Token header
-        secure: httpsActive,
-        sameSite: isProduction ? 'none' : 'lax',
+        secure: httpsActive || isProduction,
+        sameSite: 'lax',
         path: '/',
         maxAgeSeconds: 12 * 60 * 60,
       })
@@ -463,8 +463,8 @@ export function createApp(config: AppConfig = {}): express.Express {
 
   const app = express();
   app.disable('x-powered-by');
-  // Trust all proxies (Railway, Render, etc. may use multiple proxy layers)
-  app.set('trust proxy', true);
+  // Trust first proxy (Railway). Required for req.secure, req.ip, and x-forwarded-proto to work correctly.
+  app.set('trust proxy', 1);
 
   // Request/response timeouts prevent hung sockets
   app.use((req, res, next) => {
@@ -481,7 +481,7 @@ export function createApp(config: AppConfig = {}): express.Express {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
     res.setHeader('X-DNS-Prefetch-Control', 'off');
     if (isHttpsRequest(req)) {
       res.setHeader(
@@ -601,14 +601,15 @@ export function createApp(config: AppConfig = {}): express.Express {
       const csrfToken = issueCsrfCookie(req, res);
       const httpsActive = isHttpsRequest(req);
 
-      // For cross-origin Railway deployments, use SameSite=none with Secure
+      // SameSite=lax is correct since frontend and backend share the same domain on Railway.
+      // Use secure: true in production (behind HTTPS proxy).
       const isProduction = process.env.NODE_ENV === 'production';
       res.append(
         'Set-Cookie',
         serializeCookie('coco_admin_session', token, {
           httpOnly: true,
-          secure: httpsActive,
-          sameSite: isProduction ? 'none' : 'lax',
+          secure: httpsActive || isProduction,
+          sameSite: 'lax',
           path: '/',
           maxAgeSeconds: 4 * 60 * 60,
         })
@@ -634,14 +635,15 @@ export function createApp(config: AppConfig = {}): express.Express {
       }
     }
 
-    // For cross-origin Railway deployments, use SameSite=none with Secure
+    // SameSite=lax is correct since frontend and backend share the same domain on Railway.
+    // Use secure: true in production (behind HTTPS proxy).
     const isProduction = process.env.NODE_ENV === 'production';
     res.append(
       'Set-Cookie',
       serializeCookie('coco_admin_session', '', {
         httpOnly: true,
-        secure: isHttpsRequest(req),
-        sameSite: isProduction ? 'none' : 'lax',
+        secure: isHttpsRequest(req) || isProduction,
+        sameSite: 'lax',
         path: '/',
         maxAgeSeconds: 0,
       })
