@@ -290,9 +290,6 @@ export function AdminPanelDrawer({
         return;
       }
       setOrders(Array.isArray(data.orders) ? data.orders : []);
-      if (isFirebaseAdmin && data.order) {
-        void upsertOrderToFirestore(data.order).catch(() => undefined);
-      }
     } catch {
       setOrdersError('Network error while updating order status.');
     } finally {
@@ -329,9 +326,6 @@ export function AdminPanelDrawer({
         return;
       }
       setOrders(Array.isArray(data.orders) ? data.orders : []);
-      if (isFirebaseAdmin && data.order) {
-        void upsertOrderToFirestore(data.order).catch(() => undefined);
-      }
     } catch {
       setOrdersError('Network error while updating payment status.');
     } finally {
@@ -360,9 +354,6 @@ export function AdminPanelDrawer({
         return;
       }
       setOrders(Array.isArray(data.orders) ? data.orders : []);
-      if (isFirebaseAdmin) {
-        void deleteOrderFromFirestore(orderNumber).catch(() => undefined);
-      }
     } catch {
       setOrdersError('Network error while deleting order.');
     } finally {
