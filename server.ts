@@ -31,7 +31,6 @@ import {
   createAdminToken,
   createCsrfToken,
   createOrderCancelToken,
-  createOrderChallenge,
   decryptJsonPayload,
   deriveEncryptionKey,
   encryptJsonPayload,
@@ -41,7 +40,6 @@ import {
   verifyAdminToken,
   verifyCsrfToken,
   verifyOrderCancelToken,
-  verifyOrderChallenge,
   verifyPasswordConstantTime,
 } from './src/utils/security';
 
@@ -202,7 +200,6 @@ export function createApp(config: AppConfig = {}): express.Express {
   const loginDelayMs = config.loginDelayMs ?? 250;
 
   const revokedJtis = new Set<string>();
-  const usedChallengeNonces = new Set<string>();
   // Stricter rate limiters for sensitive endpoints
   const adminLoginLimiter = new SlidingWindowRateLimiter({
     windowMs: 15 * 60 * 1000, // 15 minutes
@@ -1285,23 +1282,6 @@ export function createApp(config: AppConfig = {}): express.Express {
 
     if (normalizedItems.length === 0) {
       res.status(400).json({ error: 'No valid menu items in order.' });
-      return;
-    }
-
-    // Single-use 4-digit human confirmation challenge
-    const challengeCheck = verifyOrderChallenge({
-      challengeToken: String(req.body?.orderChallengeToken ?? ''),
-      verificationCode: String(req.body?.orderChallengeCode ?? ''),
-      secret: sessionSecret,
-      usedNonces: usedChallengeNonces,
-    });
-    if (!challengeCheck.valid) {
-      res.status(400).json({
-        error:
-          challengeCheck.reason ||
-          'Please enter the 4-digit confirmation code shown on screen.',
-        challengeInvalid: true,
-      });
       return;
     }
 
