@@ -277,21 +277,15 @@ export function CartDrawer({
     setSubmitting(true);
 
     try {
-      // First, get a fresh CSRF token
-      const csrfRes = await fetch('/api/csrf-token', { credentials: 'same-origin' });
-      const csrfData = await csrfRes.json();
-      const csrfToken = csrfData.token;
-
-      // Submit order to backend
+      // Submit order to backend using fetchWithCsrf (handles CSRF token automatically)
       const mapsUrl = locationLat && locationLng
           ? `https://www.google.com/maps?q=${locationLat},${locationLng}`
           : undefined;
-        const res = await fetch('/api/orders', {
+        const res = await fetchWithCsrf('/api/orders', {
           method: 'POST',
           credentials: 'same-origin',
           headers: {
             'Content-Type': 'application/json',
-            'x-csrf-token': csrfToken,
           },
           body: JSON.stringify({
             orderType,
@@ -735,8 +729,7 @@ export function CartDrawer({
                     </span>
                   </div>
                   <p className="mt-2 text-[11px] text-[#46453F]">
-                    This will open WhatsApp with your order pre-filled. You can review
-                    and send the message to 01062503020.
+                    Your order will be sent directly to Coco Madinaty for confirmation.
                   </p>
                 </div>
 

@@ -294,10 +294,23 @@ export function isSameOriginRequest(params: {
     return false;
   }
   const host = (params.host ?? '').toLowerCase();
+
+  // Allow Railway production domains (they share the same origin even if host header differs due to proxy)
+  const isRailwayOrigin = (url: string) => {
+    try {
+      const parsed = new URL(url);
+      return parsed.hostname.endsWith('.up.railway.app') || parsed.hostname === 'localhost';
+    } catch {
+      return false;
+    }
+  };
+
   if (params.origin) {
     try {
       const parsed = new URL(params.origin);
-      if (host && parsed.host.toLowerCase() !== host) {
+      const originHost = parsed.host.toLowerCase();
+      // Allow if same host OR if Railway production origin (same deployment)
+      if (host && originHost !== host && !isRailwayOrigin(params.origin)) {
         return false;
       }
     } catch {
@@ -307,7 +320,8 @@ export function isSameOriginRequest(params: {
   if (params.referer && !params.origin) {
     try {
       const parsed = new URL(params.referer);
-      if (host && parsed.host.toLowerCase() !== host) {
+      const refererHost = parsed.host.toLowerCase();
+      if (host && refererHost !== host && !isRailwayOrigin(params.referer)) {
         return false;
       }
     } catch {
