@@ -17,10 +17,10 @@ const IMG = {
 export const SEED_MENU_ITEMS: MenuItem[] = [
   // Burgers & Rolls
   {
-    id: 'coco-burger',
-    name: 'Coco Burger',
+    id: 'way-signature-burger',
+    name: 'The Way Signature Burger',
     description:
-      'Perfect smash burger seasoned to perfection with two double patties topped with melted American cheese, lettuce and tomatoes, our special Pablo sauce, pickles, and sliced onions inside a soft brioche bun. Served with golden waffle fries topped with parmesan cheese.',
+      'Perfect smash burger seasoned to perfection with two double patties topped with melted American cheese, lettuce and tomatoes, our special signature sauce, pickles, and sliced onions inside a soft brioche bun. Served with golden waffle fries topped with parmesan cheese.',
     price: 370.5,
     category: 'Burgers & Rolls',
     imageUrl: IMG.burger,

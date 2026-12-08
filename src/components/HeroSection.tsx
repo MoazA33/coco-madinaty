@@ -22,11 +22,11 @@ export function HeroSection() {
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#52514B] tabular-nums">
-              <span className="font-semibold text-[#161614]">4.7 ★</span>
+              <span className="font-semibold text-[#161614]">4.2 ★</span>
               <span aria-hidden="true">·</span>
-              <span>1,538 Google reviews</span>
+              <span>1,048 Google reviews</span>
               <span aria-hidden="true">·</span>
-              <span>E£200–1,000 per person</span>
+              <span>E£200–400 per person</span>
               <span aria-hidden="true">·</span>
               <span>Open · Closes 2 AM</span>
             </div>
