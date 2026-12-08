@@ -13,7 +13,7 @@ export function Header({ cartCount, onOpenCart }: HeaderProps) {
           href="#top"
           className="font-display text-xl font-semibold tracking-tight text-[#161614] whitespace-nowrap shrink-0"
         >
-          Coco Madinaty
+          The Way Cafe & Restaurant
         </a>
 
         <nav

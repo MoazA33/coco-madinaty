@@ -1,11 +1,11 @@
 import { Clock, ExternalLink, MapPin, Phone, Star } from 'lucide-react';
 
 const RATING_BARS = [
-  { stars: 5, percent: 80 },
-  { stars: 4, percent: 13 },
-  { stars: 3, percent: 4 },
-  { stars: 2, percent: 1.5 },
-  { stars: 1, percent: 1.5 },
+  { stars: 5, percent: 65 },
+  { stars: 4, percent: 20 },
+  { stars: 3, percent: 10 },
+  { stars: 2, percent: 3 },
+  { stars: 1, percent: 2 },
 ];
 
 export function ReviewsAndVisitSection() {
@@ -18,22 +18,22 @@ export function ReviewsAndVisitSection() {
             Guest Feedback · Google Review Summary
           </p>
           <h2 className="font-display mt-1.5 text-2xl font-semibold tracking-tight text-[#161614] sm:text-3xl">
-            Rated 4.7 by 1,538 Guests
+            Rated 4.2 out of 5 from 1,048 Reviews
           </h2>
 
           <div className="mt-6 rounded-xl border border-[#E5E3DC] bg-[#FAFAF8] p-6">
             <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
               <div className="shrink-0 sm:border-r sm:border-[#E5E3DC] sm:pr-6">
                 <div className="font-display text-5xl font-semibold text-[#161614] tabular-nums">
-                  4.7
+                  4.2
                 </div>
-                <div className="mt-2 flex items-center gap-1 text-[#A17435]" aria-label="4.7 out of 5 stars">
+                <div className="mt-2 flex items-center gap-1 text-[#A17435]" aria-label="4.2 out of 5 stars">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star key={i} className="h-4 w-4 fill-current" aria-hidden="true" />
                   ))}
                 </div>
                 <p className="mt-1.5 text-xs text-[#52514B] tabular-nums">
-                  1,538 reviews
+                  1,048 reviews
                 </p>
               </div>
 
@@ -55,15 +55,27 @@ export function ReviewsAndVisitSection() {
             </div>
 
             <div className="mt-6 border-t border-[#E5E3DC] pt-5">
-              <p
-                dir="rtl"
-                lang="ar"
-                className="text-base leading-relaxed font-medium text-[#161614]"
-              >
-                &ldquo;كافي ممتاز و مشكور استاذ كريم و كل العاملين كانوا كلهم عشرة على عشرة&rdquo;
+              <p className="text-base leading-relaxed font-medium text-[#161614]">
+                &ldquo;Quiet place and very delicious food, you must try this place and your staff is amazing.&rdquo;
               </p>
               <p className="mt-2 text-xs text-[#52514B]">
-                Verified Google Visitor Update · 3 weeks ago
+                Ahmed Tarek · Verified Google Visitor
+              </p>
+            </div>
+            <div className="mt-4 border-t border-[#E5E3DC] pt-5">
+              <p className="text-base leading-relaxed font-medium text-[#161614]">
+                &ldquo;One of the best restaurants in the area, with a great and unique vibe that blends a cozy coffee shop with a very good restaurant.&rdquo;
+              </p>
+              <p className="mt-2 text-xs text-[#52514B]">
+                Mohamed Adel · Verified Google Visitor
+              </p>
+            </div>
+            <div className="mt-4 border-t border-[#E5E3DC] pt-5">
+              <p className="text-base leading-relaxed font-medium text-[#161614]">
+                &ldquo;The food never disappoints. It&apos;s consistent every time, always fresh and flavorful.&rdquo;
+              </p>
+              <p className="mt-2 text-xs text-[#52514B]">
+                Farah Mohamed · Verified Google Visitor
               </p>
             </div>
           </div>
@@ -72,10 +84,10 @@ export function ReviewsAndVisitSection() {
         {/* Visit / Location Column */}
         <div id="visit" className="lg:col-span-6">
           <p className="text-xs font-medium text-[#52514B]">
-            Location &amp; Hours · Second New Cairo
+            Location &amp; Hours · Fifth Settlement, New Cairo
           </p>
           <h2 className="font-display mt-1.5 text-2xl font-semibold tracking-tight text-[#161614] sm:text-3xl">
-            Visit Us in Madinaty
+            Visit Us at The Way Cafe & Restaurant
           </h2>
 
           <div className="mt-6 space-y-4 rounded-xl border border-[#E5E3DC] bg-[#FAFAF8] p-6">
@@ -83,10 +95,10 @@ export function ReviewsAndVisitSection() {
               <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#1F4E3D]" aria-hidden="true" />
               <div>
                 <p className="text-sm font-semibold text-[#161614]">
-                  Located inside Gold&apos;s Gym
+                  Fifth Settlement, New Cairo
                 </p>
                 <p className="mt-0.5 text-sm text-[#52514B]">
-                  4J5G+98, Second New Cairo, Cairo Governorate 4771203
+                  Outdoor seating & Free parking
                 </p>
               </div>
             </div>
@@ -110,17 +122,17 @@ export function ReviewsAndVisitSection() {
                   Reservations &amp; Direct Takeaway
                 </p>
                 <a
-                  href="tel:01222204651"
+                  href="tel:01067450022"
                   className="mt-0.5 inline-block text-sm font-medium text-[#1F4E3D] underline-offset-4 hover:underline tabular-nums"
                 >
-                  012 22204651
+                  010 67450022
                 </a>
               </div>
             </div>
 
             <div className="border-t border-[#E5E3DC] pt-4">
               <a
-                href="https://www.google.com/maps/search/?api=1&query=Coco+Restaurants+Madinaty+4J5G%2B98+Second+New+Cairo"
+                href="https://www.google.com/maps/search/?api=1&query=The+Way+Cafe+%26+Restaurant+Fifth+Settlement+New+Cairo"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#1F4E3D] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#173B2E]"

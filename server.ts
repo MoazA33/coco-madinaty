@@ -90,7 +90,7 @@ function formatOrderNotification(receipt: OrderReceipt): string {
   };
 
   const lines: string[] = [
-    '🍽️ *New Order Received - Coco Restaurants Madinaty*',
+    '🍽️ *New Order Received - The Way Cafe & Restaurant*',
     '',
     `📋 *Order #:* ${receipt.orderNumber}`,
     `📦 *Type:* ${orderTypeLabels[receipt.orderType]}`,
@@ -1132,7 +1132,7 @@ export function createApp(config: AppConfig = {}): express.Express {
     const cancelToken = typeof req.body?.cancelToken === 'string' ? req.body.cancelToken : '';
     if (!verifyOrderCancelToken(cancelToken, orderNumber, sessionSecret)) {
       res.status(403).json({
-        error: 'Self-cancellation window expired or token invalid. Please call 012 22204651.',
+        error: 'Self-cancellation window expired or token invalid. Please call 010 67450022.',
       });
       return;
     }
@@ -1150,7 +1150,7 @@ export function createApp(config: AppConfig = {}): express.Express {
     }
     if ((current.status ?? 'new') !== 'new') {
       res.status(409).json({
-        error: 'Your order is already being prepared. Please call 012 22204651 to modify.',
+        error: 'Your order is already being prepared. Please call 010 67450022 to modify.',
       });
       return;
     }
@@ -1289,7 +1289,7 @@ export function createApp(config: AppConfig = {}): express.Express {
     if (cachedBlockedPhones.includes(normalizedPhone)) {
       res.status(403).json({
         error:
-          'Online ordering is restricted for this phone number. Please call 012 22204651.',
+          'Online ordering is restricted for this phone number. Please call 010 67450022.',
       });
       return;
     }
@@ -1318,7 +1318,7 @@ export function createApp(config: AppConfig = {}): express.Express {
 
     if (recentDuplicate) {
       res.status(409).json({
-        error: `Order #${recentDuplicate.orderNumber} with these exact dishes was already sent just now. Call 012 22204651 if you want to add another.`,
+        error: `Order #${recentDuplicate.orderNumber} with these exact dishes was already sent just now. Call 010 67450022 if you want to add another.`,
       });
       return;
     }
@@ -1326,7 +1326,7 @@ export function createApp(config: AppConfig = {}): express.Express {
     if (activeOrdersForPhone.length >= 2) {
       res.status(429).json({
         error:
-          'You already have 2 active orders in progress. Please wait until they finish or call 012 22204651.',
+          'You already have 2 active orders in progress. Please wait until they finish or call 010 67450022.',
       });
       return;
     }
@@ -1421,13 +1421,13 @@ async function startServer(): Promise<void> {
       cert: fs.readFileSync(certPath),
     };
     https.createServer(tlsOptions, app).listen(PORT, '0.0.0.0', () => {
-      console.log(`Coco Restaurants Madinaty HTTPS server listening on https://localhost:${PORT}`);
+      console.log(`The Way Cafe & Restaurant HTTPS server listening on https://localhost:${PORT}`);
     });
     return;
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Coco Restaurants Madinaty server listening on http://localhost:${PORT}`);
+    console.log(`The Way Cafe & Restaurant server listening on http://localhost:${PORT}`);
   });
 }
 

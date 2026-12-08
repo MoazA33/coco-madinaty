@@ -193,7 +193,7 @@ export function CartDrawer({
     };
 
     const lines: string[] = [
-      '🍽️ *New Order - Coco Restaurants Madinaty*',
+      '🍽️ *New Order - The Way Cafe & Restaurant*',
       '',
       `📋 *Order Type:* ${orderTypeLabels[orderType]}`,
       `👤 *Customer:* ${customerName}`,
@@ -392,7 +392,7 @@ export function CartDrawer({
   async function handleCopyReceipt() {
     if (!receipt) return;
     const lines = [
-      `Coco Restaurants Madinaty — Order #${receipt.orderNumber}`,
+      `The Way Cafe & Restaurant — Order #${receipt.orderNumber}`,
       receipt.status === 'cancelled' ? 'Status: CANCELLED' : `Handover PIN: ${receipt.handoverPin ?? '----'}`,
       `Type: ${receipt.orderType}`,
       `Payment (Direct to Shop): ${formatPaymentMethodLabel(receipt.paymentMethod)}`,
@@ -482,7 +482,7 @@ export function CartDrawer({
                       : receipt.orderType === 'dine-in'
                         ? 'dine-in'
                         : 'takeaway'}{' '}
-                    order is now with the Coco Madinaty kitchen — no phone call
+                    order is now with The Way Cafe & Restaurant kitchen — no phone call
                     needed.
                   </p>
                 </>
@@ -625,7 +625,7 @@ export function CartDrawer({
                 Your order bag is empty
               </p>
               <p className="mt-1 text-sm text-[#52514B]">
-                Add dishes from the Coco Madinaty menu to place a delivery,
+                Add dishes from The Way Cafe & Restaurant menu to place a delivery,
                 takeaway, or dine-in order in seconds.
               </p>
 
@@ -671,7 +671,7 @@ export function CartDrawer({
                 </div>
                 <p className="mt-1.5 text-xs text-[#52514B]">
                   Review your order below. When ready, press "Send to WhatsApp" to open
-                  a chat with Coco Madinaty and send your order details.
+                  a chat with The Way Cafe & Restaurant and send your order details.
                 </p>
 
                 <div className="mt-4 space-y-2 rounded-lg border border-[#E5E3DC] bg-[#FAFAF8] p-3.5 text-xs">
@@ -729,7 +729,7 @@ export function CartDrawer({
                     </span>
                   </div>
                   <p className="mt-2 text-[11px] text-[#46453F]">
-                    Your order will be sent directly to Coco Madinaty for confirmation.
+                    Your order will be sent directly to The Way Cafe & Restaurant for confirmation.
                   </p>
                 </div>
 
@@ -971,7 +971,7 @@ export function CartDrawer({
                   </div>
                   <p className="mt-1 text-[11px] text-[#52514B]">
                     No card numbers or payments are collected online. Choose how
-                    you will pay Coco Madinaty directly:
+                    you will pay The Way Cafe & Restaurant directly:
                   </p>
 
                   <div className="mt-2.5 grid grid-cols-3 gap-1.5">
@@ -1065,7 +1065,7 @@ export function CartDrawer({
                   {paymentMethod === 'instapay_direct' && (
                     <div className="mt-2.5 space-y-1.5">
                       <p className="text-[11px] text-[#46453F]">
-                        Transfer directly to Coco Madinaty (
+                        Transfer directly to The Way Cafe & Restaurant (
                         <span className="font-semibold tabular-nums">
                           01062503020
                         </span>

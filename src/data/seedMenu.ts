@@ -130,12 +130,13 @@ export const SEED_MENU_ITEMS: MenuItem[] = [
   },
   {
     id: 'milano-chicken',
-    name: 'Milano Chicken',
+    name: 'Fried Chicken with Pasta',
     description:
-      'Two golden fried chicken breasts topped with our special tomato sauce, Parmesan cheese, melted cheddar cheese, and melted mozzarella cheese, served with a special side dish of Talia pasta.',
+      'Crispy fried chicken breast served with creamy Alfredo pasta, topped with melted mozzarella and Parmesan cheese, finished with fresh basil.',
     price: 445.0,
     category: 'Chicken Mains',
     imageUrl: IMG.alfredo,
+    isHighlight: true,
   },
   {
     id: 'grilled-chicken-breast',
@@ -177,9 +178,9 @@ export const SEED_MENU_ITEMS: MenuItem[] = [
   // Beef & Steaks
   {
     id: 'chateaubriand',
-    name: 'Chateaubriand',
+    name: 'Steak with Mashed Potato',
     description:
-      'Grilled seasoned beef served with 3 side dishes and 3 sauces of your choice.',
+      'Premium grilled steak served with creamy mashed potatoes, seasonal vegetables, and your choice of pepper or mushroom sauce.',
     price: 1425.0,
     category: 'Beef & Steaks',
     imageUrl: IMG.steak,
@@ -283,12 +284,13 @@ export const SEED_MENU_ITEMS: MenuItem[] = [
   },
   {
     id: 'rigatoni-beef-stroganoff',
-    name: 'Rigatoni Beef Stroganoff',
+    name: 'Beef Stroganoff',
     description:
-      'Rigatoni pasta mixed with Stroganoff sauce, sliced beef, fresh mushroom pieces, and grated Parmesan cheese.',
+      'Tender beef strips in rich Stroganoff sauce with fresh mushrooms, onions, and sour cream, served over rigatoni pasta and topped with grated Parmesan cheese.',
     price: 439.0,
     category: 'Pasta & Risotto',
     imageUrl: IMG.alfredo,
+    isHighlight: true,
   },
   {
     id: 'chicken-stroganoff-rigatoni',
@@ -418,6 +420,26 @@ export const SEED_MENU_ITEMS: MenuItem[] = [
     category: 'Appetizers & Shareables',
     imageUrl: IMG.appetizer,
   },
+  {
+    id: 'mix-cheese-pizza',
+    name: 'Mix Cheese Pizza',
+    description:
+      'Stone-baked pizza with mozzarella, cheddar, feta, and parmesan blend, topped with oregano and fresh basil.',
+    price: 425.0,
+    category: 'Appetizers & Shareables',
+    imageUrl: IMG.appetizer,
+    isHighlight: true,
+  },
+  {
+    id: 'chicken-hawawshi',
+    name: 'Chicken Hawawshi',
+    description:
+      'Traditional Egyptian flatbread stuffed with spiced minced chicken, onions, peppers, and melted cheese.',
+    price: 385.0,
+    category: 'Appetizers & Shareables',
+    imageUrl: IMG.appetizer,
+    isHighlight: true,
+  },
 
   // Soups & Salads
   {
@@ -534,9 +556,9 @@ export const SEED_MENU_ITEMS: MenuItem[] = [
   // Desserts
   {
     id: 'lava-chocolate',
-    name: 'Lava Chocolate',
+    name: 'Chocolate Lava Cake with Ice-Cream',
     description:
-      'Chocolate fudge cake covered with chocolate sauce, served with ice cream and ground nuts.',
+      'Warm chocolate lava cake with molten center, served with vanilla ice cream, chocolate drizzle, and toasted nuts.',
     price: 388.0,
     category: 'Desserts',
     imageUrl: IMG.dessert,

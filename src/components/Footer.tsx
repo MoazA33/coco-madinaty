@@ -11,12 +11,12 @@ export function Footer({ isAdmin, onAdminClick }: FooterProps) {
       <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 py-10 sm:flex-row sm:items-center sm:px-6">
         <div>
           <p className="font-display text-lg font-semibold text-[#161614]">
-            Coco Restaurants Madinaty
+            The Way Cafe & Restaurant
           </p>
           <p className="mt-1 text-xs text-[#52514B]">
-            Located in Gold&apos;s Gym · 4J5G+98, Second New Cairo · Open until 2 AM ·{' '}
-            <a href="tel:01222204651" className="hover:underline tabular-nums">
-              012 22204651
+            Fifth Settlement, New Cairo · Open Daily · Closes 2:00 AM · Outdoor seating & Free parking · Dine-in, Takeaway & Delivery{' '}
+            <a href="tel:01067450022" className="hover:underline tabular-nums">
+              010 67450022
             </a>{' '}
             ·{' '}
             <span className="inline-flex items-center gap-1 font-medium text-[#1F4E3D]">

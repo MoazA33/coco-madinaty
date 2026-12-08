@@ -8,17 +8,16 @@ export function HeroSection() {
         <div className="flex flex-col justify-between lg:col-span-6">
           <div>
             <p className="text-xs font-medium tracking-wide text-[#52514B]">
-              Eclectic Restaurant · Located in Gold&apos;s Gym, Madinaty
+              Cafe & Restaurant · Fifth Settlement, New Cairo
             </p>
 
             <h1 className="font-display mt-4 text-4xl font-semibold leading-[1.08] tracking-tight text-[#161614] sm:text-5xl lg:text-[3.25rem] [text-wrap:balance]">
-              Coco Restaurants Madinaty
+              The Way Cafe & Restaurant
             </h1>
 
             <p className="mt-5 max-w-xl text-base leading-relaxed text-[#46453F]">
-              From double-patty Coco Burgers and Pineapple Teriyaki Chicken to
-              truffle-glazed tenderloins, seafood risotto, and freshly squeezed
-              juices — order online in 30 seconds for Madinaty delivery,
+              From signature burgers and grilled specials to fresh salads, pasta, and freshly squeezed
+              juices — order online in 30 seconds for Fifth Settlement delivery,
               takeaway, or dine-in without waiting on the phone.
             </p>
 
@@ -42,15 +41,15 @@ export function HeroSection() {
               </a>
 
               <a
-                href="tel:01222204651"
+                href="tel:01067450022"
                 className="inline-flex items-center gap-2 rounded-lg border border-[#D4D1C7] bg-white px-5 py-3 text-sm font-medium text-[#161614] transition-colors hover:bg-[#F2F1ED] whitespace-nowrap shrink-0"
               >
                 <Phone className="h-4 w-4 text-[#1F4E3D]" aria-hidden="true" />
-                <span className="tabular-nums">012 22204651</span>
+                <span className="tabular-nums">010 67450022</span>
               </a>
 
               <a
-                href="https://www.google.com/maps/search/?api=1&query=Coco+Restaurants+Madinaty+4J5G%2B98+Second+New+Cairo"
+                href="https://www.google.com/maps/search/?api=1&query=The+Way+Cafe+%26+Restaurant+Fifth+Settlement+New+Cairo"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1F4E3D] underline-offset-4 hover:underline whitespace-nowrap shrink-0"
@@ -77,7 +76,7 @@ export function HeroSection() {
             <div>
               <p className="text-xs font-medium text-[#6B6A63]">Location</p>
               <p className="mt-1 text-sm font-semibold text-[#161614]">
-                Gold&apos;s Gym, Madinaty
+                Fifth Settlement, New Cairo
               </p>
             </div>
           </div>
@@ -87,7 +86,7 @@ export function HeroSection() {
           <div className="relative h-72 overflow-hidden rounded-xl bg-[#EFECE6] sm:h-96 lg:h-full lg:min-h-[430px]">
             <DishImage
               src="/src/assets/images/hero_coco_dining_1795014901432.jpg"
-              alt="Coco Restaurants Madinaty dining table spread with Coco Burger, grilled chicken, and iced coffee"
+              alt="The Way Cafe & Restaurant dining table spread with signature burger, grilled chicken, and iced coffee"
               className="h-full w-full object-cover"
             />
           </div>

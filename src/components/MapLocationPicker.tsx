@@ -21,7 +21,7 @@ interface MapLocationPickerProps {
   onLocationChange: (lat: number, lng: number) => void;
 }
 
-const MADINATY_CENTER: [number, number] = [30.0885, 31.6400];
+const FIFTH_SETTLEMENT_CENTER: [number, number] = [30.0151115, 31.4208407];
 
 export function MapLocationPicker({
   initialLat,
@@ -42,7 +42,7 @@ export function MapLocationPicker({
     if (!mapRef.current || mapInstanceRef.current) return;
 
     const map = L.map(mapRef.current, {
-      center: MADINATY_CENTER,
+      center: FIFTH_SETTLEMENT_CENTER,
       zoom: 15,
       zoomControl: true,
       attributionControl: true,
