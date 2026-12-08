@@ -188,12 +188,12 @@ export function MenuSection({
             </h2>
           </div>
 
-          <div className="relative w-full md:w-80">
+          <div className="relative w-full">
             <label htmlFor="menu-search" className="sr-only">
               Search dishes
             </label>
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B6A63]"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B6A63]"
               aria-hidden="true"
             />
             <input
@@ -222,14 +222,14 @@ export function MenuSection({
         <div
           role="tablist"
           aria-label="Menu categories"
-          className="mt-7 flex items-center gap-2 overflow-x-auto pb-2"
+          className="mt-7 flex items-center gap-2 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0"
         >
           <button
             type="button"
             role="tab"
             aria-selected={selectedCategory === 'All'}
             onClick={() => onSelectCategory('All')}
-            className={`rounded-lg px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`rounded-lg px-3 py-1.5 text-[10px] sm:px-3.5 sm:py-2 sm:text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               selectedCategory === 'All'
                 ? 'bg-[#1F4E3D] text-white'
                 : 'bg-[#F2F1ED] text-[#46453F] hover:bg-[#E7E5DE] hover:text-[#161614]'
@@ -249,7 +249,7 @@ export function MenuSection({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onSelectCategory(category)}
-                className={`rounded-lg px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`rounded-lg px-3 py-1.5 text-[10px] sm:px-3.5 sm:py-2 sm:text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
                     ? 'bg-[#1F4E3D] text-white'
                     : 'bg-[#F2F1ED] text-[#46453F] hover:bg-[#E7E5DE] hover:text-[#161614]'
