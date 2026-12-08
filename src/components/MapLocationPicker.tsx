@@ -31,8 +31,8 @@ export function MapLocationPicker({
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markerRef = useRef<L.Marker | null>(null);
-  const [lat, setLat] = useState<number>(initialLat ?? MADINATY_CENTER[0]);
-  const [lng, setLng] = useState<number>(initialLng ?? MADINATY_CENTER[1]);
+  const [lat, setLat] = useState<number>(initialLat ?? FIFTH_SETTLEMENT_CENTER[0]);
+  const [lng, setLng] = useState<number>(initialLng ?? FIFTH_SETTLEMENT_CENTER[1]);
   const [mapLoaded, setMapLoaded] = useState(false);
   const [usingCurrentLocation, setUsingCurrentLocation] = useState(false);
   const [locating, setLocating] = useState(false);

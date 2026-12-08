@@ -110,7 +110,7 @@ export function ReviewsAndVisitSection() {
                   Open Daily · Closes 2:00 AM
                 </p>
                 <p className="mt-0.5 text-sm text-[#52514B]">
-                  Dine-in · Takeaway · E£200–1,000 per person
+                  Dine-in · Takeaway · E£200–400 per person
                 </p>
               </div>
             </div>
